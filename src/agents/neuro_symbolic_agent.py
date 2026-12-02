@@ -94,6 +94,7 @@ Relato: "{relato}" """
                     headers={
                         "Content-Type": "application/json",
                         "Authorization": f"Bearer {api_key}",
+                        "User-Agent": "TriagemIA/1.0",
                     },
                     method="POST",
                 )
