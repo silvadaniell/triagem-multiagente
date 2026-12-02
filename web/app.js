@@ -42,10 +42,20 @@ function isLiveLlmEnabled() {
 
 function renderCasesList() {
   const container = document.getElementById("cases-list");
+  if (!currentFilter) {
+    container.innerHTML = `<div class="list-empty">Nenhum item selecionado</div>`;
+    return;
+  }
+
   const filtered =
     currentFilter === "all"
       ? allCases
       : allCases.filter((c) => c.category === currentFilter);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="list-empty">Nenhum item encontrado</div>`;
+    return;
+  }
 
   container.innerHTML = filtered
     .map(
@@ -63,14 +73,35 @@ function renderCasesList() {
 
   container.querySelectorAll(".case-item").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (selectedCase && selectedCase.id === btn.dataset.id) {
+        clearSelectedCase();
+        return;
+      }
       const found = allCases.find((item) => item.id === btn.dataset.id);
       if (found) selectCase(found);
     });
   });
 }
 
+function clearSelectedCase() {
+  selectedCase = null;
+  document.getElementById("case-detail-card").classList.add("hidden");
+  document.getElementById("empty-case-state").classList.remove("hidden");
+  const resultEl = document.getElementById("result-container");
+  resultEl.classList.add("hidden");
+  resultEl.innerHTML = "";
+  renderCasesList();
+}
+
 function selectCase(caseObj) {
   selectedCase = caseObj;
+  document.getElementById("empty-case-state").classList.add("hidden");
+  document.getElementById("case-detail-card").classList.remove("hidden");
+
+  const resultEl = document.getElementById("result-container");
+  resultEl.classList.add("hidden");
+  resultEl.innerHTML = "";
+
   renderCasesList();
 
   document.getElementById("case-category-pill").textContent = `${caseObj.id} · ${
@@ -124,7 +155,6 @@ function selectCase(caseObj) {
   }
 
   vitalsEl.innerHTML = presentTags.join("");
-  runSelectedCase();
 }
 
 function renderAgentBody(agent) {
@@ -275,8 +305,15 @@ function renderResultHTML(result, expectedRationale) {
 
 async function runSelectedCase() {
   if (!selectedCase) return;
+  const enabled = getEnabledAgents();
   const container = document.getElementById("result-container");
   container.classList.remove("hidden");
+
+  if (enabled.length === 0) {
+    container.innerHTML = `<div class="card empty-state"><div class="empty-state-title">Nenhum agente selecionado</div><p class="empty-state-sub">Marque ao menos um agente nas opções acima e clique em <strong>Executar</strong>.</p></div>`;
+    return;
+  }
+
   container.innerHTML = `<div class="card"><div class="card-body"><p class="muted">Executando agentes...</p></div></div>`;
 
   const response = await fetch("/api/triage", {
@@ -284,7 +321,7 @@ async function runSelectedCase() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       caseId: selectedCase.id,
-      enabledAgents: getEnabledAgents(),
+      enabledAgents: enabled,
       useLiveLlm: isLiveLlmEnabled(),
     }),
   });
@@ -357,17 +394,27 @@ async function init() {
 
   document.querySelectorAll("#category-filters .pill").forEach((pill) => {
     pill.addEventListener("click", () => {
+      const clickedFilter = pill.dataset.filter;
+      if (currentFilter === clickedFilter) {
+        pill.classList.remove("active");
+        currentFilter = null;
+        clearSelectedCase();
+        return;
+      }
+
       document.querySelectorAll("#category-filters .pill").forEach((p) => p.classList.remove("active"));
       pill.classList.add("active");
-      currentFilter = pill.dataset.filter;
-      renderCasesList();
+      currentFilter = clickedFilter;
+
+      if (selectedCase && currentFilter !== "all" && selectedCase.category !== currentFilter) {
+        clearSelectedCase();
+      } else {
+        renderCasesList();
+      }
     });
   });
 
   document.getElementById("btn-run-case").addEventListener("click", runSelectedCase);
-  document.querySelectorAll(".agent-toggles input").forEach((cb) => {
-    cb.addEventListener("change", runSelectedCase);
-  });
 
   document.getElementById("btn-run-ablation").addEventListener("click", runAblation);
 
@@ -420,9 +467,7 @@ async function init() {
   const response = await fetch("/api/cases");
   const payload = await response.json();
   allCases = payload.cases || [];
-  if (allCases.length > 0) {
-    selectCase(allCases[0]);
-  }
+  clearSelectedCase();
 }
 
 init();
