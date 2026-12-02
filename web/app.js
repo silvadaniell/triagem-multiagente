@@ -19,9 +19,14 @@ function esc(value) {
 }
 
 function getEnabledAgents() {
-  return Array.from(document.querySelectorAll(".agent-toggles input:checked")).map(
-    (el) => el.value
-  );
+  return Array.from(
+    document.querySelectorAll('.agent-toggles input[value]:checked')
+  ).map((el) => el.value);
+}
+
+function isLiveLlmEnabled() {
+  const el = document.getElementById("toggle-live-llm");
+  return el ? el.checked : false;
 }
 
 function renderCasesList() {
@@ -230,7 +235,7 @@ async function runSelectedCase() {
     body: JSON.stringify({
       caseId: selectedCase.id,
       enabledAgents: getEnabledAgents(),
-      useLiveLlm: false,
+      useLiveLlm: isLiveLlmEnabled(),
     }),
   });
   const data = await response.json();

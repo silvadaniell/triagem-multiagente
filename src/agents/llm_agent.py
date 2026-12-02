@@ -87,7 +87,11 @@ Responda APENAS com um JSON válido no formato:
                 from google import genai
                 from google.genai import types
 
-                client = genai.Client(api_key=api_key)
+                client = (
+                    genai.Client(vertexai=True, api_key=api_key)
+                    if api_key.startswith("AQ.")
+                    else genai.Client(api_key=api_key)
+                )
                 response = client.models.generate_content(
                     model=self.model,
                     contents=prompt,

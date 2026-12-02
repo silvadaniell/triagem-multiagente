@@ -144,8 +144,12 @@ def format_markdown_table(report: Dict[str, Any]) -> str:
 
 
 if __name__ == "__main__":
-    result = run_ablation_study(use_live_llm=False)
+    import sys
+
+    live_mode = "--live" in sys.argv
+    result = run_ablation_study(use_live_llm=live_mode)
     RESULTS_PATH.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\n=== ESTUDO DE ABLAÇÃO — TRIAGEM CLÍNICA MULTIAGENTE ===\n")
+    mode_label = "LLM REAL" if live_mode else "OFFLINE REPRODUTÍVEL"
+    print(f"\n=== ESTUDO DE ABLAÇÃO ({mode_label}) — TRIAGEM CLÍNICA MULTIAGENTE ===\n")
     print(format_markdown_table(result))
     print(f"\nResultado completo salvo em: {RESULTS_PATH}")
