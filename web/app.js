@@ -414,6 +414,21 @@ async function init() {
     });
   });
 
+  const guideModal = document.getElementById("guide-modal");
+  const openGuide = () => guideModal.classList.remove("hidden");
+  const closeGuide = () => guideModal.classList.add("hidden");
+
+  document.getElementById("btn-open-guide").addEventListener("click", openGuide);
+  document.getElementById("btn-close-guide").addEventListener("click", closeGuide);
+  guideModal.addEventListener("click", (e) => {
+    if (e.target === guideModal) closeGuide();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !guideModal.classList.contains("hidden")) {
+      closeGuide();
+    }
+  });
+
   document.getElementById("btn-run-case").addEventListener("click", runSelectedCase);
 
   document.getElementById("btn-run-ablation").addEventListener("click", runAblation);

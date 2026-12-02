@@ -23,17 +23,24 @@
           </div>
         </div>
 
-        <nav class="tabs" role="tablist" aria-label="Modos de demonstração">
-          <button class="tab-btn active" data-tab="cases" role="tab" aria-selected="true">
-            Casos (12)
+        <div class="topbar-actions">
+          <nav class="tabs" role="tablist" aria-label="Modos de demonstração">
+            <button class="tab-btn active" data-tab="cases" role="tab" aria-selected="true">
+              Casos (12)
+            </button>
+            <button class="tab-btn" data-tab="custom" role="tab" aria-selected="false">
+              Caso Customizado
+            </button>
+            <button class="tab-btn" data-tab="ablation" role="tab" aria-selected="false">
+              Ablação
+            </button>
+          </nav>
+
+          <button id="btn-open-guide" class="btn-help" type="button" aria-haspopup="dialog" aria-controls="guide-modal">
+            <span class="btn-help-icon" aria-hidden="true">?</span>
+            Guia
           </button>
-          <button class="tab-btn" data-tab="custom" role="tab" aria-selected="false">
-            Caso Customizado
-          </button>
-          <button class="tab-btn" data-tab="ablation" role="tab" aria-selected="false">
-            Ablação
-          </button>
-        </nav>
+        </div>
       </div>
     </header>
 
@@ -186,6 +193,67 @@
     <footer class="footer">
       TriagemIA • Projeto de IA (Mestrado) • Regras, Rede Bayesiana, LLM e Neuro-Simbólico
     </footer>
+
+    <!-- MODAL: GUIA RÁPIDO -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="guide-modal-title">Guia Rápido do Sistema</h2>
+            <p class="muted">Siglas, paradigmas de IA e como comparar agentes e LLMs.</p>
+          </div>
+          <button id="btn-close-guide" class="modal-close" type="button" aria-label="Fechar guia">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <section class="guide-section">
+            <h3>O que significam as siglas?</h3>
+            <dl class="glossary-list">
+              <div>
+                <dt><code>TRI-01..12</code></dt>
+                <dd>Casos clínicos sintéticos da base de teste (Fácil, Ambíguo, Dados Faltantes e Conflito).</dd>
+              </div>
+              <div>
+                <dt><code>MAN-01..08</code></dt>
+                <dd>Protocolos clínicos baseados no <strong>Protocolo de Manchester</strong> e HumanizaSUS usados para justificar decisões.</dd>
+              </div>
+              <div>
+                <dt><code>R01..R15</code></dt>
+                <dd>Regras simbólicas disparadas pelo motor lógico (<em>forward-chaining</em>).</dd>
+              </div>
+              <div>
+                <dt><code>POL-01..04</code></dt>
+                <dd>Políticas do Orquestrador para resolver divergências entre agentes (ex.: <code>POL-01</code> prioriza emergência; <code>POL-03</code> usa Rede Bayesiana quando faltam vitais).</dd>
+              </div>
+              <div>
+                <dt><code>SpO2 / PAS / FC</code></dt>
+                <dd>Saturação de oxigênio (%), Pressão Arterial Sistólica (mmHg) e Frequência Cardíaca (bpm).</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="guide-section">
+            <h3>Os 4 agentes (paradigmas de IA)</h3>
+            <ul class="guide-bullets">
+              <li><strong>Regras:</strong> avalia limiares clínicos objetivos e explica pelo rastro de regras.</li>
+              <li><strong>Rede Bayesiana:</strong> calcula probabilidades exatas e trata sinais vitais ausentes por marginalização.</li>
+              <li><strong>LLM (Protocolos):</strong> lê o relato livre e justifica citando os protocolos <code>MAN</code>.</li>
+              <li><strong>Neuro-Simbólico:</strong> extrai sintomas e negações do texto e valida com o motor simbólico (detecta contradições).</li>
+            </ul>
+          </section>
+
+          <section class="guide-section">
+            <h3>Como usar para comparar agentes e LLMs</h3>
+            <ol class="guide-steps">
+              <li><strong>Testar um caso:</strong> escolha um <code>TRI-...</code> na lista à esquerda e clique em <strong>Executar</strong> (clique novamente no filtro ou caso para desmarcar).</li>
+              <li><strong>Comparar agentes ou LLM real vs. offline:</strong> abra <em>Opções de agentes e ablação ao vivo</em>, marque/desmarque os agentes ou a opção <strong>LLM real (.env)</strong> e clique em <strong>Executar</strong> novamente.</li>
+              <li><strong>Comparar modelos de LLM:</strong> altere <code>LLM_PROVIDER</code>, <code>LLM_MODEL</code> e <code>LLM_API_KEY</code> no arquivo <code>.env</code>, refaça o build e execute os mesmos casos.</li>
+              <li><strong>Testar casos novos ou ablação geral:</strong> use a aba <strong>Caso Customizado</strong> para relatos livres ou a aba <strong>Ablação</strong> para comparar todas as configurações nos 12 casos.</li>
+            </ol>
+          </section>
+        </div>
+      </div>
+    </div>
 
     <script src="/app.js"></script>
   </body>
