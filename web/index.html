@@ -19,19 +19,19 @@
           <div class="brand-mark" aria-hidden="true">+</div>
           <div>
             <div class="brand-title">TriagemIA</div>
-            <div class="brand-sub">Sistema Multiagente • Protocolo de Manchester</div>
+            <div class="brand-sub">Triagem Clínica Multiagente • Manchester</div>
           </div>
         </div>
 
         <nav class="tabs" role="tablist" aria-label="Modos de demonstração">
           <button class="tab-btn active" data-tab="cases" role="tab" aria-selected="true">
-            Demo de Casos (12)
+            Casos (12)
           </button>
           <button class="tab-btn" data-tab="custom" role="tab" aria-selected="false">
             Caso Customizado
           </button>
           <button class="tab-btn" data-tab="ablation" role="tab" aria-selected="false">
-            Teste de Ablação
+            Ablação
           </button>
         </nav>
       </div>
@@ -41,10 +41,9 @@
       <!-- TAB 1: DEMO DE CASOS -->
       <section id="tab-cases" class="tab-panel active">
         <div class="layout-grid">
-          <aside class="sidebar card">
-            <div class="card-header">
-              <h2>Base de Casos Sintéticos</h2>
-              <p class="muted">Selecione um caso para executar os 4 agentes</p>
+          <aside class="sidebar">
+            <div class="sidebar-head">
+              <div class="sidebar-title">Casos Sintéticos</div>
               <div class="filter-row" id="category-filters">
                 <button class="pill active" data-filter="all">Todos</button>
                 <button class="pill" data-filter="facil">Fácil</button>
@@ -58,39 +57,31 @@
 
           <div class="workspace">
             <div id="case-detail-card" class="card">
-              <div class="card-header row-between">
-                <div>
+              <div class="case-top">
+                <div class="case-top-main">
                   <span id="case-category-pill" class="meta-pill">Categoria</span>
                   <h1 id="case-title" class="case-heading">Selecione um caso</h1>
                 </div>
-                <button id="btn-run-case" class="btn-primary">Executar Agentes →</button>
+                <button id="btn-run-case" class="btn-primary">Executar</button>
               </div>
 
               <div class="card-body">
-                <div class="narrative-box">
-                  <div class="section-label">Relato Clínico (Linguagem Natural)</div>
-                  <p id="case-narrative"></p>
-                </div>
+                <blockquote id="case-narrative" class="narrative-quote"></blockquote>
 
-                <div>
-                  <div class="section-label">Dados Estruturados Aferidos na Triagem</div>
-                  <div id="case-vitals" class="vitals-grid"></div>
-                </div>
+                <div id="case-vitals" class="vitals-line"></div>
 
-                <div class="controls-bar">
-                  <div class="section-label" style="margin-bottom: 0;">
-                    Agentes ativos (ablação ao vivo):
-                  </div>
+                <details class="config-drawer">
+                  <summary>Opções de agentes e ablação ao vivo</summary>
                   <div class="agent-toggles">
                     <label class="toggle-chip"><input type="checkbox" value="rules" checked /> Regras</label>
                     <label class="toggle-chip"><input type="checkbox" value="bayesian" checked /> Rede Bayesiana</label>
                     <label class="toggle-chip"><input type="checkbox" value="llm" checked /> LLM</label>
                     <label class="toggle-chip"><input type="checkbox" value="neuro_symbolic" checked /> Neuro-Simbólico</label>
-                    <label class="toggle-chip" style="border-color:#93c5fd;background:#eff6ff;color:#1d4ed8;">
-                      <input id="toggle-live-llm" type="checkbox" checked /> Usar LLM real (.env)
+                    <label class="toggle-chip toggle-llm">
+                      <input id="toggle-live-llm" type="checkbox" checked /> LLM real (.env)
                     </label>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -103,9 +94,9 @@
       <section id="tab-custom" class="tab-panel">
         <div class="card">
           <div class="card-header">
-            <h2>Testar Caso Clínico Customizado (Q&amp;A da Demo)</h2>
+            <h2>Caso Clínico Customizado</h2>
             <p class="muted">
-              Combine relato livre em português e/ou sinais vitais (deixe em branco para testar dados faltantes).
+              Preencha o relato livre e/ou sinais vitais (campos em branco simulam dados faltantes).
             </p>
           </div>
           <form id="custom-form" class="card-body form-stack">
@@ -142,7 +133,7 @@
               <div class="field">
                 <label for="c-comorb">Comorbidade</label>
                 <select id="c-comorb">
-                  <option value="">Não informado (faltante)</option>
+                  <option value="">Não informado</option>
                   <option value="true">Sim (cardiopata/diabético)</option>
                   <option value="false">Não</option>
                 </select>
@@ -160,7 +151,7 @@
             </div>
 
             <div class="row-end">
-              <button type="submit" class="btn-primary">Analisar com os 4 Agentes →</button>
+              <button type="submit" class="btn-primary">Analisar Caso</button>
             </div>
           </form>
         </div>
@@ -173,22 +164,20 @@
         <div class="card">
           <div class="card-header row-between">
             <div>
-              <h2>Estudo de Ablação (Impacto de cada Paradigma)</h2>
-              <p class="muted">
-                Executa os 12 casos sintéticos removendo um agente por vez e comparando contra baselines isolados.
-              </p>
+              <h2>Estudo de Ablação</h2>
+              <p class="muted">Impacto de remover cada paradigma nos 12 casos sintéticos.</p>
             </div>
-            <button id="btn-run-ablation" class="btn-primary">Executar Ablação Agora</button>
+            <button id="btn-run-ablation" class="btn-primary">Executar Ablação</button>
           </div>
           <div id="ablation-output" class="card-body">
-            <p class="muted">Clique em "Executar Ablação Agora" para rodar os experimentos.</p>
+            <p class="muted">Clique em "Executar Ablação" para gerar a tabela comparativa.</p>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      TriagemIA • Projeto Disciplina de IA (Mestrado) • Regras + Rede Bayesiana + LLM + Neuro-Simbólico
+      TriagemIA • Projeto de IA (Mestrado) • Regras, Rede Bayesiana, LLM e Neuro-Simbólico
     </footer>
 
     <script src="/app.js"></script>

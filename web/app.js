@@ -6,8 +6,19 @@ const CATEGORY_LABELS = {
   facil: "Fácil",
   ambiguo: "Ambíguo",
   dados_faltantes: "Dados Faltantes",
-  conflito: "Conflito entre Agentes",
+  conflito: "Conflito",
   custom: "Customizado",
+};
+
+const SYMPTOM_LABELS = {
+  dor_toracica: "Dor torácica",
+  irradiacao: "Irradiação",
+  sudorese: "Sudorese fria",
+  dispneia: "Dispneia",
+  rigidez_nuca: "Rigidez de nuca",
+  alteracao_consciencia: "Alt. consciência",
+  sangramento_ativo: "Sangramento ativo",
+  dor_intensa: "Dor intensa",
 };
 
 function esc(value) {
@@ -41,8 +52,8 @@ function renderCasesList() {
       (c) => `
       <button class="case-item ${selectedCase && selectedCase.id === c.id ? "selected" : ""}" data-id="${esc(c.id)}">
         <div class="case-item-top">
-          <span class="case-code">${esc(c.id)} • ${esc(CATEGORY_LABELS[c.category] || c.category)}</span>
-          ${c.expected_conflict ? '<span class="badge-conflict-mini">CONFLITO</span>' : ""}
+          <span class="case-code">${esc(c.id)} · ${esc(CATEGORY_LABELS[c.category] || c.category)}</span>
+          ${c.expected_conflict ? '<span class="badge-conflict-mini">Conflito</span>' : ""}
         </div>
         <div class="case-item-title">${esc(c.title)}</div>
       </button>
@@ -62,7 +73,7 @@ function selectCase(caseObj) {
   selectedCase = caseObj;
   renderCasesList();
 
-  document.getElementById("case-category-pill").textContent = `${caseObj.id} • ${
+  document.getElementById("case-category-pill").textContent = `${caseObj.id} · ${
     CATEGORY_LABELS[caseObj.category] || caseObj.category
   }`;
   document.getElementById("case-title").textContent = caseObj.title;
@@ -70,41 +81,63 @@ function selectCase(caseObj) {
 
   const vitalsEl = document.getElementById("case-vitals");
   const data = caseObj.structured_data || {};
-  const displayFields = [
+  const fields = [
     ["Idade", data.idade, "anos"],
-    ["Comorbidade", data.comorbidade === null || data.comorbidade === undefined ? null : data.comorbidade ? "Sim" : "Não", ""],
+    [
+      "Comorbidade",
+      data.comorbidade === null || data.comorbidade === undefined
+        ? null
+        : data.comorbidade
+          ? "Sim"
+          : "Não",
+      "",
+    ],
     ["SpO2", data.spo2, "%"],
     ["PAS", data.pas, "mmHg"],
     ["FC", data.fc, "bpm"],
     ["Temp", data.temperatura, "°C"],
   ];
 
-  const chips = displayFields.map(([label, val, unit]) => {
+  const presentTags = [];
+  const missingNames = [];
+
+  fields.forEach(([label, val, unit]) => {
     if (val === null || val === undefined) {
-      return `<span class="vital-chip missing">${esc(label)}: não aferido</span>`;
+      missingNames.push(label);
+    } else {
+      presentTags.push(
+        `<span class="vital-tag">${esc(label)}: ${esc(val)}${unit ? " " + unit : ""}</span>`
+      );
     }
-    return `<span class="vital-chip">${esc(label)}: <strong>${esc(val)}${unit ? " " + unit : ""}</strong></span>`;
   });
 
-  const activeSymptoms = Object.entries(data)
-    .filter(([k, v]) => v === true && !["comorbidade"].includes(k))
-    .map(([k]) => `<span class="vital-chip">${esc(k)}=True</span>`);
+  Object.entries(SYMPTOM_LABELS).forEach(([key, label]) => {
+    if (data[key] === true) {
+      presentTags.push(`<span class="vital-tag">${esc(label)}</span>`);
+    }
+  });
 
-  vitalsEl.innerHTML = [...chips, ...activeSymptoms].join("");
+  if (missingNames.length > 0) {
+    presentTags.push(
+      `<span class="vital-tag missing-summary">Não aferidos: ${esc(missingNames.join(", "))}</span>`
+    );
+  }
+
+  vitalsEl.innerHTML = presentTags.join("");
   runSelectedCase();
 }
 
-function renderAgentDetails(agent) {
+function renderAgentBody(agent) {
   const d = agent.details || {};
 
   if (agent.agent_id === "rules") {
     const trace = (d.rule_trace || [])
       .map(
         (r) =>
-          `<li class="trace-item"><strong>${esc(r.rule_id)}</strong> [${esc(r.protocol)}]: ${esc(r.condition)} → <strong>${esc(r.derived)}</strong></li>`
+          `<li><code>${esc(r.rule_id)}</code> ${esc(r.condition)} → <strong>${esc(r.derived)}</strong></li>`
       )
       .join("");
-    return `<ul class="trace-list">${trace}</ul>`;
+    return `<ul class="clean-list">${trace}</ul>`;
   }
 
   if (agent.agent_id === "bayesian") {
@@ -122,68 +155,77 @@ function renderAgentDetails(agent) {
       )
       .join("");
     const marg = (d.marginalized_variables || []).length
-      ? `<div class="trace-item" style="margin-top:8px;">Marginalizadas (faltantes): <strong>${esc(d.marginalized_variables.join(", "))}</strong></div>`
+      ? `<div class="subtle-note">Marginalizadas: ${esc(d.marginalized_variables.join(", "))}</div>`
       : "";
-    return `<div>${bars}${marg}</div>`;
+    return `<div class="prob-stack">${bars}</div>${marg}`;
   }
 
   if (agent.agent_id === "llm") {
     const cited = (d.cited_protocols || [])
-      .map((p) => `<span class="vital-chip">${esc(p)}</span>`)
-      .join(" ");
-    return `<div class="vitals-grid">${cited}<span class="vital-chip">modo: ${esc(d.mode)}</span></div>`;
+      .map((p) => `<span class="mini-tag">${esc(p)}</span>`)
+      .join("");
+    const isLive = d.mode === "live_llm";
+    return `
+      <p class="agent-body-text">${esc(agent.explanation)}</p>
+      <div class="tag-row">
+        ${cited}
+        <span class="mini-tag ${isLive ? "live" : ""}">${isLive ? `LLM real · ${esc(d.model)}` : "Modo offline"}</span>
+      </div>
+    `;
   }
 
   if (agent.agent_id === "neuro_symbolic") {
     const extracted = Object.entries(d.extracted_from_text || {})
-      .map(([k, v]) => `${k}=${v}`)
+      .map(([k, v]) => `${SYMPTOM_LABELS[k] || k}=${v}`)
       .join(", ");
     const negs = (d.negated_terms || []).join(", ");
     const contras = (d.contradictions || []).join(" ");
     const trace = (d.symbolic_rule_trace || [])
-      .map((r) => `${r.rule_id}→${r.derived}`)
-      .join(" | ");
+      .map((r) => `<code>${esc(r.rule_id)}</code>→${esc(r.derived)}`)
+      .join(" · ");
+    const isLive = d.extraction_mode === "llm_structured_extraction";
+
     return `
-      <ul class="trace-list">
-        <li class="trace-item"><strong>Extraído do texto:</strong> ${esc(extracted || "nenhum novo fato")}</li>
-        ${negs ? `<li class="trace-item"><strong>Negações:</strong> ${esc(negs)}</li>` : ""}
-        ${contras ? `<li class="trace-item" style="border-color:#fca5a5;background:#fef2f2;color:#991b1b;"><strong>Contradição:</strong> ${esc(contras)}</li>` : ""}
-        <li class="trace-item"><strong>Inferência simbólica:</strong> ${esc(trace)}</li>
+      <ul class="clean-list">
+        <li><strong>Extração:</strong> ${esc(extracted || "apenas campos estruturados")}</li>
+        ${negs ? `<li><strong>Negações:</strong> ${esc(negs)}</li>` : ""}
+        ${contras ? `<li style="border-color:#ef4444;color:#b91c1c;"><strong>Contradição:</strong> ${esc(contras)}</li>` : ""}
+        <li><strong>Inferência:</strong> ${trace}</li>
       </ul>
+      <div class="tag-row">
+        <span class="mini-tag ${isLive ? "live" : ""}">${isLive ? "Extração via LLM" : "Extração NLP"}</span>
+      </div>
     `;
   }
 
-  return "";
+  return `<p class="agent-body-text">${esc(agent.explanation)}</p>`;
 }
 
 function renderResultHTML(result, expectedRationale) {
   const conflict = result.conflict;
   const resolution = result.resolution;
 
-  const conflictBlock = conflict.has_conflict
+  const statusStrip = conflict.has_conflict
     ? `
-      <div class="conflict-banner">
-        <div class="row-between">
-          <strong>⚠️ Conflito entre Agentes Detectado (${conflict.unique_decisions.join(" × ")})</strong>
-          <span class="vital-chip">${esc(resolution.policy_id)}</span>
+      <div class="conflict-strip">
+        <div class="conflict-strip-title">
+          <span>Conflito detectado (${conflict.unique_decisions.join(" × ")}) · ${esc(resolution.policy_name)}</span>
+          <span class="mini-tag">${esc(resolution.policy_id)}</span>
         </div>
-        <p style="margin: 8px 0 6px; font-size: 13px;"><strong>Política aplicada:</strong> ${esc(resolution.policy_name)}</p>
-        <p style="margin: 0; font-size: 13px; line-height: 1.5;">${esc(resolution.resolution_rationale)}</p>
+        <div>${esc(resolution.resolution_rationale)}</div>
       </div>
     `
     : `
-      <div class="consensus-banner">
-        <strong>✓ Consenso entre os Agentes (${esc(resolution.policy_id)})</strong>
-        <p style="margin: 6px 0 0; font-size: 13px;">${esc(resolution.resolution_rationale)}</p>
+      <div class="consensus-strip">
+        <strong>Consenso unânime</strong> — ${esc(resolution.resolution_rationale)}
       </div>
     `;
 
-  const expectedBadge =
-    result.expected_decision
-      ? `<span class="vital-chip" style="background:${result.matches_expected ? "#f0fdf4" : "#fef2f2"};color:${result.matches_expected ? "#15803d" : "#b91c1c"};border-color:${result.matches_expected ? "#bbf7d0" : "#fecaca"};">
-          ${result.matches_expected ? "✓ Bate com o Gabarito" : "✗ Divergiu do Gabarito"} (${esc(result.expected_decision)})
-        </span>`
-      : "";
+  const expectedBadge = result.expected_decision
+    ? `<span class="gabarito-tag ${result.matches_expected ? "gabarito-ok" : "gabarito-fail"}">
+        ${result.matches_expected ? "✓ Gabarito:" : "✗ Esperado:"} ${esc(result.expected_decision)}
+      </span>`
+    : "";
 
   const agentCards = Object.values(result.agents)
     .map(
@@ -192,32 +234,40 @@ function renderResultHTML(result, expectedRationale) {
         <div class="agent-card-top">
           <div>
             <div class="agent-name">${esc(agent.agent_name)}</div>
-            <div class="agent-paradigm">${esc(agent.paradigm)}</div>
+            <div class="agent-meta">${esc(agent.paradigm.split("(")[0].trim())}</div>
           </div>
-          <span class="risk-badge risk-${esc(agent.decision)}">${esc(agent.decision)} (${Math.round(agent.confidence * 100)}%)</span>
+          <span class="risk-badge risk-${esc(agent.decision)}">${esc(agent.decision)} · ${Math.round(agent.confidence * 100)}%</span>
         </div>
-        <p class="agent-exp">${esc(agent.explanation)}</p>
-        ${renderAgentDetails(agent)}
+        ${renderAgentBody(agent)}
       </div>
     `
     )
     .join("");
 
+  const gabaritoDrawer = expectedRationale
+    ? `
+      <details class="config-drawer">
+        <summary>Ver justificativa do gabarito</summary>
+        <p class="agent-body-text">${esc(expectedRationale)}</p>
+      </details>
+    `
+    : "";
+
   return `
     <div class="card">
-      <div class="card-header row-between">
-        <div>
-          <div class="section-label" style="margin-bottom:4px;">Decisão Final do Orquestrador</div>
-          <span class="risk-badge risk-${esc(result.final_decision)}" style="font-size:14px;">
+      <div class="decision-header">
+        <div class="decision-title-group">
+          <span class="subtle-note" style="font-weight:600;text-transform:uppercase;">Decisão final</span>
+          <span class="risk-badge risk-${esc(result.final_decision)}" style="font-size:13px;">
             ${esc(result.final_decision_label)}
           </span>
         </div>
         ${expectedBadge}
       </div>
       <div class="card-body">
-        ${conflictBlock}
-        ${expectedRationale ? `<div class="narrative-box"><div class="section-label">Justificativa do Gabarito</div><p>${esc(expectedRationale)}</p></div>` : ""}
+        ${statusStrip}
         <div class="agents-grid">${agentCards}</div>
+        ${gabaritoDrawer}
       </div>
     </div>
   `;
@@ -244,7 +294,7 @@ async function runSelectedCase() {
 
 async function runAblation() {
   const out = document.getElementById("ablation-output");
-  out.innerHTML = `<p class="muted">Executando 9 configurações × 12 casos sintéticos...</p>`;
+  out.innerHTML = `<p class="muted">Executando 9 configurações × 12 casos...</p>`;
 
   const response = await fetch("/api/ablation");
   const report = await response.json();
@@ -279,10 +329,10 @@ async function runAblation() {
             <th>Geral</th>
             <th>Fácil</th>
             <th>Ambíguo</th>
-            <th>Dados Faltantes</th>
+            <th>Faltantes</th>
             <th>Conflito</th>
-            <th>Conflitos Detectados</th>
-            <th>Casos com Erro</th>
+            <th>Conflitos</th>
+            <th>Erros</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -292,7 +342,6 @@ async function runAblation() {
 }
 
 async function init() {
-  // Tabs
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -306,7 +355,6 @@ async function init() {
     });
   });
 
-  // Filters
   document.querySelectorAll("#category-filters .pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       document.querySelectorAll("#category-filters .pill").forEach((p) => p.classList.remove("active"));
@@ -332,7 +380,7 @@ async function init() {
     const comorbVal = document.getElementById("c-comorb").value;
 
     const payload = {
-      title: "Caso Customizado (Demo ao Vivo)",
+      title: "Caso Customizado (Demo)",
       relato_clinico: document.getElementById("custom-relato").value.trim(),
       structured_data: {
         idade: numOrNull("c-idade"),
@@ -363,18 +411,16 @@ async function init() {
     });
     const data = await res.json();
     if (!res.ok) {
-      target.innerHTML = `<div class="conflict-banner">${esc(data.error || "Erro na análise")}</div>`;
+      target.innerHTML = `<div class="conflict-strip">${esc(data.error || "Erro na análise")}</div>`;
       return;
     }
     target.innerHTML = renderResultHTML(data, "");
   });
 
-  // Load cases
   const response = await fetch("/api/cases");
   const payload = await response.json();
   allCases = payload.cases || [];
   if (allCases.length > 0) {
-    // Abre direto no caso de conflito TRI-10 ou primeiro caso
     selectCase(allCases[0]);
   }
 }
