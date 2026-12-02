@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "name": "Protocolos Clínicos de Triagem — Sistema de Classificação de Risco (Manchester + HumanizaSUS)",
+    "sources": [
+      {
+        "id": "SRC-MTS",
+        "citation": "Mackway-Jones, K., Marsden, J., & Windle, J. (2014). Emergency Triage: Manchester Triage Group (3rd ed.). Wiley-Blackwell."
+      },
+      {
+        "id": "SRC-MS-BR",
+        "citation": "Brasil. Ministério da Saúde. (2009). Acolhimento e Classificação de Risco nos Serviços de Urgência — Política Nacional de Humanização (HumanizaSUS)."
+      },
+      {
+        "id": "SRC-SBC",
+        "citation": "Sociedade Brasileira de Cardiologia (2021). Diretriz da SBC sobre Angina Instável e Infarto Agudo do Miocárdio sem Supradesnível do ST."
+      }
+    ]
+  },
+  "priority_levels": [
+    { "code": "EMERGENCIA", "color": "Vermelho", "target_wait_min": 0, "severity": 4 },
+    { "code": "MUITO_URGENTE", "color": "Laranja", "target_wait_min": 10, "severity": 3 },
+    { "code": "URGENTE", "color": "Amarelo", "target_wait_min": 60, "severity": 2 },
+    { "code": "POUCO_URGENTE", "color": "Verde", "target_wait_min": 120, "severity": 1 }
+  ],
+  "protocols": [
+    {
+      "id": "MAN-01",
+      "source": "SRC-MTS",
+      "priority": "EMERGENCIA",
+      "title": "Hipoxemia Grave ou Insuficiência Respiratória Aguda",
+      "criteria": "SpO2 < 90% ou esforço respiratório extremo com cianose requer atendimento imediato (Vermelho / EMERGENCIA), independentemente do paciente minimizar o sintoma."
+    },
+    {
+      "id": "MAN-02",
+      "source": "SRC-MTS",
+      "priority": "EMERGENCIA",
+      "title": "Instabilidade Hemodinâmica ou Choque",
+      "criteria": "Pressão arterial sistólica (PAS) < 90 mmHg, hemorragia ativa intensa ou alteração aguda do nível de consciência / síncope persistente classificam como EMERGENCIA."
+    },
+    {
+      "id": "MAN-03",
+      "source": "SRC-SBC",
+      "priority": "MUITO_URGENTE",
+      "title": "Suspeita de Síndrome Coronariana Aguda (Dor Torácica Típica)",
+      "criteria": "Dor ou aperto torácico associado a irradiação para braço/mandíbula, sudorese fria ou dispneia classifica como MUITO_URGENTE (Laranja — até 10 min)."
+    },
+    {
+      "id": "MAN-04",
+      "source": "SRC-MTS",
+      "priority": "MUITO_URGENTE",
+      "title": "Sinais Meníngeos ou Cefaleia em Trovoada",
+      "criteria": "Febre alta (>= 39°C) associada a rigidez de nuca ou cefaleia súbita intensa ('pior dor de cabeça da vida') exige classificação MUITO_URGENTE."
+    },
+    {
+      "id": "MAN-05",
+      "source": "SRC-MS-BR",
+      "priority": "MUITO_URGENTE",
+      "title": "Risco Elevado sob Dados Incompletos em Grupo Vulnerável",
+      "criteria": "Paciente idoso (>= 65 anos) ou com comorbidade cardiopulmonar/diabetes apresentando sintomas cardiopulmonares ou sistêmicos com sinais vitais não aferidos deve receber proteção conservadora (MUITO_URGENTE ou URGENTE conforme risco probabilístico)."
+    },
+    {
+      "id": "MAN-06",
+      "source": "SRC-MTS",
+      "priority": "URGENTE",
+      "title": "Febre Alta Isolada, Dor Moderada/Intensa ou Hipoxemia Leve",
+      "criteria": "SpO2 entre 90% e 93%, febre >= 38.5°C persistente, FC > 110 bpm estável, dor intensa sem sinais de alarme ou vômitos persistentes classificam como URGENTE (Amarelo)."
+    },
+    {
+      "id": "MAN-07",
+      "source": "SRC-MS-BR",
+      "priority": "POUCO_URGENTE",
+      "title": "Queixa Leve Estável sem Sinais de Alarme",
+      "criteria": "Sintomas leves (coriza, dor de garganta leve, escoriação superficial) com sinais vitais normais e ausência de fatores de risco classificam como POUCO_URGENTE (Verde)."
+    },
+    {
+      "id": "MAN-08",
+      "source": "SRC-MS-BR",
+      "priority": "CONFLICT_POLICY",
+      "title": "Princípio da Não-Subtriagem (Segurança do Paciente)",
+      "criteria": "Em caso de discordância entre avaliações, sinais vitais críticos ou inferência simbólica de alarme prevalecem sobre impressões textuais otimistas; sob dados faltantes, a probabilidade de risco clínico calibra a decisão de forma conservadora."
+    }
+  ]
+}

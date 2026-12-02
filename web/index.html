@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TriagemIA — Sistema Multiagente de Triagem Clínica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">+</div>
+          <div>
+            <div class="brand-title">TriagemIA</div>
+            <div class="brand-sub">Sistema Multiagente • Protocolo de Manchester</div>
+          </div>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Modos de demonstração">
+          <button class="tab-btn active" data-tab="cases" role="tab" aria-selected="true">
+            Demo de Casos (12)
+          </button>
+          <button class="tab-btn" data-tab="custom" role="tab" aria-selected="false">
+            Caso Customizado
+          </button>
+          <button class="tab-btn" data-tab="ablation" role="tab" aria-selected="false">
+            Teste de Ablação
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: DEMO DE CASOS -->
+      <section id="tab-cases" class="tab-panel active">
+        <div class="layout-grid">
+          <aside class="sidebar card">
+            <div class="card-header">
+              <h2>Base de Casos Sintéticos</h2>
+              <p class="muted">Selecione um caso para executar os 4 agentes</p>
+              <div class="filter-row" id="category-filters">
+                <button class="pill active" data-filter="all">Todos</button>
+                <button class="pill" data-filter="facil">Fácil</button>
+                <button class="pill" data-filter="ambiguo">Ambíguo</button>
+                <button class="pill" data-filter="dados_faltantes">Faltantes</button>
+                <button class="pill" data-filter="conflito">Conflito</button>
+              </div>
+            </div>
+            <div id="cases-list" class="cases-list"></div>
+          </aside>
+
+          <div class="workspace">
+            <div id="case-detail-card" class="card">
+              <div class="card-header row-between">
+                <div>
+                  <span id="case-category-pill" class="meta-pill">Categoria</span>
+                  <h1 id="case-title" class="case-heading">Selecione um caso</h1>
+                </div>
+                <button id="btn-run-case" class="btn-primary">Executar Agentes →</button>
+              </div>
+
+              <div class="card-body">
+                <div class="narrative-box">
+                  <div class="section-label">Relato Clínico (Linguagem Natural)</div>
+                  <p id="case-narrative"></p>
+                </div>
+
+                <div>
+                  <div class="section-label">Dados Estruturados Aferidos na Triagem</div>
+                  <div id="case-vitals" class="vitals-grid"></div>
+                </div>
+
+                <div class="controls-bar">
+                  <div class="section-label" style="margin-bottom: 0;">
+                    Agentes ativos (ablação ao vivo):
+                  </div>
+                  <div class="agent-toggles">
+                    <label class="toggle-chip"><input type="checkbox" value="rules" checked /> Regras</label>
+                    <label class="toggle-chip"><input type="checkbox" value="bayesian" checked /> Rede Bayesiana</label>
+                    <label class="toggle-chip"><input type="checkbox" value="llm" checked /> LLM</label>
+                    <label class="toggle-chip"><input type="checkbox" value="neuro_symbolic" checked /> Neuro-Simbólico</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="result-container" class="hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CASO CUSTOMIZADO -->
+      <section id="tab-custom" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Testar Caso Clínico Customizado (Q&amp;A da Demo)</h2>
+            <p class="muted">
+              Combine relato livre em português e/ou sinais vitais (deixe em branco para testar dados faltantes).
+            </p>
+          </div>
+          <form id="custom-form" class="card-body form-stack">
+            <div class="field">
+              <label for="custom-relato">Relato Clínico do Paciente</label>
+              <textarea
+                id="custom-relato"
+                rows="3"
+                placeholder="Ex.: Sinto aperto forte no peito irradiando para o braço esquerdo e estou suando frio..."
+              ></textarea>
+            </div>
+
+            <div class="inputs-grid">
+              <div class="field">
+                <label for="c-idade">Idade</label>
+                <input id="c-idade" type="number" min="0" max="120" placeholder="Opcional" />
+              </div>
+              <div class="field">
+                <label for="c-spo2">SpO2 (%)</label>
+                <input id="c-spo2" type="number" min="50" max="100" placeholder="Ex.: 88" />
+              </div>
+              <div class="field">
+                <label for="c-pas">PAS (mmHg)</label>
+                <input id="c-pas" type="number" min="40" max="260" placeholder="Ex.: 120" />
+              </div>
+              <div class="field">
+                <label for="c-fc">FC (bpm)</label>
+                <input id="c-fc" type="number" min="30" max="220" placeholder="Ex.: 95" />
+              </div>
+              <div class="field">
+                <label for="c-temp">Temperatura (°C)</label>
+                <input id="c-temp" type="number" step="0.1" min="33" max="43" placeholder="Ex.: 39.2" />
+              </div>
+              <div class="field">
+                <label for="c-comorb">Comorbidade</label>
+                <select id="c-comorb">
+                  <option value="">Não informado (faltante)</option>
+                  <option value="true">Sim (cardiopata/diabético)</option>
+                  <option value="false">Não</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="toggle-chip"><input id="c-dor-toracica" type="checkbox" /> Dor torácica</label>
+              <label class="toggle-chip"><input id="c-irradiacao" type="checkbox" /> Irradiação</label>
+              <label class="toggle-chip"><input id="c-sudorese" type="checkbox" /> Sudorese fria</label>
+              <label class="toggle-chip"><input id="c-dispneia" type="checkbox" /> Dispneia</label>
+              <label class="toggle-chip"><input id="c-rigidez" type="checkbox" /> Rigidez de nuca</label>
+              <label class="toggle-chip"><input id="c-consciencia" type="checkbox" /> Alt. consciência</label>
+              <label class="toggle-chip"><input id="c-sangramento" type="checkbox" /> Sangramento ativo</label>
+            </div>
+
+            <div class="row-end">
+              <button type="submit" class="btn-primary">Analisar com os 4 Agentes →</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="custom-result-container" class="hidden" style="margin-top: 20px;"></div>
+      </section>
+
+      <!-- TAB 3: TESTE DE ABLAÇÃO -->
+      <section id="tab-ablation" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Estudo de Ablação (Impacto de cada Paradigma)</h2>
+              <p class="muted">
+                Executa os 12 casos sintéticos removendo um agente por vez e comparando contra baselines isolados.
+              </p>
+            </div>
+            <button id="btn-run-ablation" class="btn-primary">Executar Ablação Agora</button>
+          </div>
+          <div id="ablation-output" class="card-body">
+            <p class="muted">Clique em "Executar Ablação Agora" para rodar os experimentos.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      TriagemIA • Projeto Disciplina de IA (Mestrado) • Regras + Rede Bayesiana + LLM + Neuro-Simbólico
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,271 @@
+{
+  "version": "1.0.0",
+  "domain": "Triagem Clínica de Pronto-Atendimento (Protocolo de Manchester + HumanizaSUS)",
+  "protocol_sources": [
+    "Mackway-Jones, K., Marsden, J., & Windle, J. (2014). Emergency Triage: Manchester Triage Group (3rd ed.). Wiley-Blackwell.",
+    "Brasil. Ministério da Saúde (2009). Acolhimento e Classificação de Risco nos Serviços de Urgência — HumanizaSUS.",
+    "Sociedade Brasileira de Cardiologia (2021). Diretriz de Angina Instável e IAM sem Supra de ST."
+  ],
+  "cases": [
+    {
+      "id": "TRI-01",
+      "title": "Resfriado comum estável (Fácil)",
+      "category": "facil",
+      "relato_clinico": "Paciente relata coriza leve e espirros há 2 dias, sem febre, sem falta de ar e sem dor no peito.",
+      "structured_data": {
+        "idade": 26,
+        "comorbidade": false,
+        "spo2": 99,
+        "pas": 120,
+        "fc": 74,
+        "temperatura": 36.6,
+        "dor_toracica": false,
+        "irradiacao": false,
+        "sudorese": false,
+        "dispneia": false,
+        "rigidez_nuca": false,
+        "alteracao_consciencia": false,
+        "sangramento_ativo": false,
+        "dor_intensa": false
+      },
+      "expected_decision": "POUCO_URGENTE",
+      "expected_conflict": false,
+      "expected_rationale": "Sinais vitais normais e queixa leve sem sinais de alarme (MAN-07). Todos os 4 agentes convergem para POUCO_URGENTE.",
+      "protocols_used": ["MAN-07"]
+    },
+    {
+      "id": "TRI-02",
+      "title": "Síndrome coronariana típica com campos completos (Fácil)",
+      "category": "facil",
+      "relato_clinico": "Homem de 62 anos com dor torácica em aperto há 40 minutos irradiando para o braço esquerdo e sudorese fria.",
+      "structured_data": {
+        "idade": 62,
+        "comorbidade": true,
+        "spo2": 95,
+        "pas": 135,
+        "fc": 104,
+        "temperatura": 36.5,
+        "dor_toracica": true,
+        "irradiacao": true,
+        "sudorese": true,
+        "dispneia": false,
+        "rigidez_nuca": false,
+        "alteracao_consciencia": false,
+        "sangramento_ativo": false,
+        "dor_intensa": true
+      },
+      "expected_decision": "MUITO_URGENTE",
+      "expected_conflict": false,
+      "expected_rationale": "Dor torácica típica com irradiação e sudorese fria (MAN-03). Todos os 4 agentes convergem para MUITO_URGENTE.",
+      "protocols_used": ["MAN-03"]
+    },
+    {
+      "id": "TRI-03",
+      "title": "Choque hipovolêmico com hemorragia ativa (Fácil)",
+      "category": "facil",
+      "relato_clinico": "Paciente trazido pelo SAMU com sangramento ativo intenso em membro inferior, pressão 82x50 mmHg e confusão mental.",
+      "structured_data": {
+        "idade": 41,
+        "comorbidade": false,
+        "spo2": 93,
+        "pas": 82,
+        "fc": 128,
+        "temperatura": 36.1,
+        "dor_toracica": false,
+        "irradiacao": false,
+        "sudorese": true,
+        "dispneia": false,
+        "rigidez_nuca": false,
+        "alteracao_consciencia": true,
+        "sangramento_ativo": true,
+        "dor_intensa": true
+      },
+      "expected_decision": "EMERGENCIA",
+      "expected_conflict": false,
+      "expected_rationale": "PAS < 90 mmHg, sangramento ativo e alteração de consciência (MAN-02). Consenso absoluto em EMERGENCIA.",
+      "protocols_used": ["MAN-02"]
+    },
+    {
+      "id": "TRI-04",
+      "title": "Relato livre ambíguo de aperto no peito sem triagem preenchida (Ambíguo)",
+      "category": "ambiguo",
+      "relato_clinico": "Doutor, faz uma hora que sinto um peso estranho e aperto no peito que sobe pro braço esquerdo, tô suando frio, mas achei que fosse só ansiedade.",
+      "structured_data": {
+        "idade": 58,
+        "comorbidade": null,
+        "spo2": null,
+        "pas": null,
+        "fc": null,
+        "temperatura": null
+      },
+      "expected_decision": "MUITO_URGENTE",
+      "expected_conflict": true,
+      "expected_rationale": "Os campos estruturados de sintomas e vitais não foram preenchidos (Regras puras não disparam!). O Agente Neuro-Simbólico extrai {dor_toracica, irradiacao, sudorese} do relato informal e o motor simbólico infere Síndrome Coronariana Aguda → MUITO_URGENTE (MAN-03).",
+      "protocols_used": ["MAN-03", "MAN-08"]
+    },
+    {
+      "id": "TRI-05",
+      "title": "Relato livre com suspeita meníngea sem formulário estruturado (Ambíguo)",
+      "category": "ambiguo",
+      "relato_clinico": "Minha filha está ardendo em febre de 39,4 desde ontem e hoje não consegue encostar o queixo no peito, o pescoço está travado e com muita dor de cabeça.",
+      "structured_data": {
+        "idade": 19,
+        "comorbidade": false,
+        "spo2": null,
+        "pas": null,
+        "fc": null,
+        "temperatura": null
+      },
+      "expected_decision": "MUITO_URGENTE",
+      "expected_conflict": true,
+      "expected_rationale": "Apenas relato em linguagem coloquial ('pescoço travado', 'febre de 39,4'). Regras puras ficam cegas aos campos vazios; o Neuro-Simbólico extrai {temperatura: 39.4, rigidez_nuca: true} e dispara a regra simbólica de Sinais Meníngeos (MAN-04) → MUITO_URGENTE.",
+      "protocols_used": ["MAN-04", "MAN-08"]
+    },
+    {
+      "id": "TRI-06",
+      "title": "Relato com negações explícitas e febre moderada (Ambíguo)",
+      "category": "ambiguo",
+      "relato_clinico": "Estou com febre de 38,8 desde ontem à noite e dor no corpo intensa, mas nego dor no peito, sem falta de ar e sem rigidez na nuca.",
+      "structured_data": {
+        "idade": 34,
+        "comorbidade": false,
+        "spo2": 98,
+        "pas": 118,
+        "fc": 98,
+        "temperatura": null
+      },
+      "expected_decision": "URGENTE",
+      "expected_conflict": true,
+      "expected_rationale": "O texto cita palavras graves ('dor no peito', 'falta de ar', 'rigidez na nuca') porém todas NEGADAS. O Neuro-Simbólico trata a negação corretamente, extrai apenas {temperatura: 38.8, dor_intensa: true} e o motor simbólico classifica URGENTE (MAN-06).",
+      "protocols_used": ["MAN-06"]
+    },
+    {
+      "id": "TRI-07",
+      "title": "Idoso cardiopata sem oxímetro e sem aferição de pressão (Dados Faltantes)",
+      "category": "dados_faltantes",
+      "relato_clinico": "Paciente de 76 anos, diabético e hipertenso, queixa-se de cansaço e leve falta de ar ao caminhar no corredor. Equipamentos de SpO2 e PA indisponíveis no momento.",
+      "structured_data": {
+        "idade": 76,
+        "comorbidade": true,
+        "spo2": null,
+        "pas": null,
+        "fc": null,
+        "temperatura": null,
+        "dor_toracica": false,
+        "dispneia": true,
+        "alteracao_consciencia": false
+      },
+      "expected_decision": "MUITO_URGENTE",
+      "expected_conflict": true,
+      "expected_rationale": "Faltam todos os sinais vitais (SpO2, PA, FC, Temp). Regras determinísticas não têm limiar violado e tendem a URGENTE/POUCO_URGENTE, mas a Rede Bayesiana marginaliza os vitais ausentes e calcula alta probabilidade de risco clínico em idoso com comorbidade + dispneia (MAN-05) → MUITO_URGENTE.",
+      "protocols_used": ["MAN-05", "MAN-08"]
+    },
+    {
+      "id": "TRI-08",
+      "title": "Jovem sem histórico registrado com febre alta aferida (Dados Faltantes)",
+      "category": "dados_faltantes",
+      "relato_clinico": "Paciente sem prontuário prévio, não soube informar comorbidades nem alergias. Temperatura aferida 38.9°C, dor abdominal moderada, consciente.",
+      "structured_data": {
+        "idade": null,
+        "comorbidade": null,
+        "spo2": null,
+        "pas": 116,
+        "fc": 106,
+        "temperatura": 38.9,
+        "dor_toracica": false,
+        "dispneia": false,
+        "rigidez_nuca": false,
+        "alteracao_consciencia": false,
+        "dor_intensa": false
+      },
+      "expected_decision": "URGENTE",
+      "expected_conflict": false,
+      "expected_rationale": "Apesar de idade, comorbidade e SpO2 ausentes, a febre >= 38.5°C dispara regra de URGENTE (MAN-06) e a Rede Bayesiana marginaliza os campos nulos convergindo para URGENTE.",
+      "protocols_used": ["MAN-06"]
+    },
+    {
+      "id": "TRI-09",
+      "title": "Queixa leve sem sinais vitais aferidos em adulto jovem saudável (Dados Faltantes)",
+      "category": "dados_faltantes",
+      "relato_clinico": "Adulto de 29 anos sem comorbidades, pequena escoriação no joelho após queda de bicicleta, andando normalmente. Sinais vitais ainda não aferidos.",
+      "structured_data": {
+        "idade": 29,
+        "comorbidade": false,
+        "spo2": null,
+        "pas": null,
+        "fc": null,
+        "temperatura": null,
+        "dor_toracica": false,
+        "dispneia": false,
+        "sangramento_ativo": false,
+        "alteracao_consciencia": false,
+        "dor_intensa": false
+      },
+      "expected_decision": "POUCO_URGENTE",
+      "expected_conflict": false,
+      "expected_rationale": "Mesmo com vitais não aferidos, a Rede Bayesiana marginaliza os dados ausentes e, diante de paciente jovem sem comorbidades nem sinais de alarme, calcula alta probabilidade para POUCO_URGENTE (MAN-07).",
+      "protocols_used": ["MAN-07"]
+    },
+    {
+      "id": "TRI-10",
+      "title": "CONFLITO 1 — Hipoxemia silenciosa (paciente minimiza, mas SpO2 = 88%)",
+      "category": "conflito",
+      "relato_clinico": "Oi, não é nada grave não, só um cansacinho leve e um resfriado bobo, estou tranquilo esperando e posso aguardar sem pressa.",
+      "structured_data": {
+        "idade": 54,
+        "comorbidade": false,
+        "spo2": 88,
+        "pas": 124,
+        "fc": 92,
+        "temperatura": 37.1,
+        "dor_toracica": false,
+        "dispneia": false,
+        "alteracao_consciencia": false
+      },
+      "expected_decision": "EMERGENCIA",
+      "expected_conflict": true,
+      "expected_rationale": "CONFLITO CLÁSSICO PARA DEMO: O texto tranquilizador induz o Agente LLM puro a classificar POUCO_URGENTE, mas SpO2 = 88% (< 90%) dispara a regra crítica R01 (MAN-01) no Agente de Regras e no Neuro-Simbólico (que também sinaliza contradição texto × oximetria). A Política de Segurança Vital (MAN-08) vence → EMERGENCIA.",
+      "protocols_used": ["MAN-01", "MAN-08"]
+    },
+    {
+      "id": "TRI-11",
+      "title": "CONFLITO 2 — Vitais normais nas Regras, mas alto risco probabilístico na Rede Bayesiana",
+      "category": "conflito",
+      "relato_clinico": "Senhora de 81 anos com histórico de insuficiência cardíaca e diabetes, relata mal-estar inespecífico e falta de ar intermitente desde a madrugada. Oxímetro e pressão não foram registrados ainda.",
+      "structured_data": {
+        "idade": 81,
+        "comorbidade": true,
+        "spo2": null,
+        "pas": null,
+        "fc": 102,
+        "temperatura": 36.8,
+        "dor_toracica": false,
+        "dispneia": true,
+        "rigidez_nuca": false,
+        "alteracao_consciencia": false
+      },
+      "expected_decision": "MUITO_URGENTE",
+      "expected_conflict": true,
+      "expected_rationale": "CONFLITO REGRAS × REDE BAYESIANA: Como SpO2 e PA estão ausentes e FC=102 está abaixo do corte de 110, o Agente de Regras dispara apenas regra de baixo/médio risco (URGENTE/POUCO_URGENTE). Já a Rede Bayesiana combina idade avançada + comorbidade + dispneia + vitais faltantes e eleva P(MUITO_URGENTE) (MAN-05). A Política de Calibração sob Dados Faltantes (MAN-08) prevalece → MUITO_URGENTE.",
+      "protocols_used": ["MAN-05", "MAN-08"]
+    },
+    {
+      "id": "TRI-12",
+      "title": "CONFLITO 3 — Queda de pressão escondida no texto livre (Regras cegas vs. Neuro-Simbólico)",
+      "category": "conflito",
+      "relato_clinico": "A enfermeira da ambulância anotou no papel que a pressão caiu para 84 por 50 agora há pouco e o paciente ficou tonto quase desmaiando, mas no sistema os vitais ainda ficaram em branco.",
+      "structured_data": {
+        "idade": 67,
+        "comorbidade": true,
+        "spo2": null,
+        "pas": null,
+        "fc": null,
+        "temperatura": null
+      },
+      "expected_decision": "EMERGENCIA",
+      "expected_conflict": true,
+      "expected_rationale": "CONFLITO REGRAS × NEURO-SIMBÓLICO: Os campos numéricos chegaram vazios no prontuário, impedindo o Agente de Regras puro de disparar R02. O Agente Neuro-Simbólico extrai {pas: 84, alteracao_consciencia: true} do relato livre e aciona o motor simbólico → EMERGENCIA (MAN-02). A precedência de segurança neuro-simbólica vence → EMERGENCIA.",
+      "protocols_used": ["MAN-02", "MAN-08"]
+    }
+  ]
+}
